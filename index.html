@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f7eee8">
+    <meta name="description" content="A little something, just for you.">
+    <title>A little something for you</title>
+    <link rel="stylesheet" href="style.css">
+  </head>
+  <body>
+    <main class="scene">
+      <div class="ambient ambient-one" aria-hidden="true"></div>
+      <div class="ambient ambient-two" aria-hidden="true"></div>
+      <div class="sparkle sparkle-one" aria-hidden="true">✳</div>
+      <div class="sparkle sparkle-two" aria-hidden="true">✳</div>
+
+      <section class="intro" aria-labelledby="page-title">
+        <p class="eyebrow">A LITTLE SOMETHING, JUST FOR YOU</p>
+        <h1 id="page-title">Someone sent you<br><span>a little love.</span></h1>
+        <p class="instruction" id="instruction">Tap the envelope when you're ready.</p>
+
+        <button class="envelope-button" id="open-letter" type="button" aria-label="Open the envelope">
+          <span class="envelope" aria-hidden="true">
+            <span class="envelope-back"></span>
+            <span class="letter-peek"></span>
+            <span class="envelope-front"></span>
+            <span class="envelope-flap"></span>
+            <span class="envelope-seal">♥</span>
+          </span>
+        </button>
+        <p class="envelope-caption" aria-hidden="true">OPEN ME</p>
+      </section>
+
+      <section class="letter-overlay" id="letter-overlay" aria-hidden="true">
+        <div class="stage-content">
+          <section class="song-stage" id="song-stage" aria-labelledby="song-title" hidden>
+            <button class="close-button" id="close-song" type="button" aria-label="Close">×</button>
+            <p class="song-eyebrow">A LITTLE SOMETHING FOR YOU</p>
+            <h2 class="song-title" id="song-title">One song before your letter</h2>
+            <div class="record-wrap">
+              <div class="record-disc" aria-hidden="true"><span class="record-label">♥</span></div>
+              <button class="record-play" id="play-song" type="button" aria-label="Play the song and open the letter">
+                <span aria-hidden="true">▶</span>
+              </button>
+            </div>
+            <p class="song-instruction">Press play to open your letter.</p>
+          </section>
+          <div class="letter-card" id="letter-stage" role="dialog" aria-modal="true" aria-labelledby="letter-title" hidden>
+            <button class="close-button" id="close-letter" type="button" aria-label="Close letter">×</button>
+            <div class="letter-topline"><span>DELIVERED WITH CARE</span><span aria-hidden="true">♥</span></div>
+            <div class="letter-content">
+              <h2 id="letter-title">A little note for you</h2>
+              <div class="writing-space">
+                <p class="letter-salutation">For my dearest Reina,</p>
+                <p>I just wanted to ask if I could court you.</p>
+                <p>I know I may not be the ideal man, but I'm sure that I can make you happy. I want you to know that you can always find comfort in me whenever things get tough. You can lean on me, share your worries, and be yourself without being afraid of being judged. I also want to be your best friend at the same time.</p>
+                <p>I'll make sure that you never have to doubt how I feel about you. I'll reassure you whenever you need it, and whenever something is bothering your mind, you can always tell me. I want you to feel comfortable sharing your thoughts and feelings with me.</p>
+                <p>I may not be perfect, but I promise to do my best to treat you right and make you feel loved and appreciated.</p>
+                <div class="letter-poem">
+                  <p>Sasamahan kita kahit saan,<br>Lilibutin natin ang buong mundo.<br>Kasama mo ako sa hirap at ginhawa,<br>Tatawirin natin kahit ang karagatan.</p>
+                  <p>Ikaw lamang ang aking iibigin,<br>Ipapangako ko sa iyo nang buong damdamin,<br>Na ikaw lamang at wala nang iba,<br>Ikaw ang pipiliin ko sa bawat umaga.</p>
+                </div>
+                <p class="letter-signoff">Sincerely, Jc ❤️</p>
+              </div>
+            </div>
+            <div class="letter-footer"><span>♡</span><span>TAKE YOUR TIME</span><span>♡</span></div>
+          </div>
+        </div>
+        <div class="music-dock" aria-label="Music controls">
+          <audio class="song-audio" id="song-audio" preload="metadata">
+            <source src="fallen.mp3" type="audio/mpeg">
+          </audio>
+          <button class="sound-button" id="sound-toggle" type="button" aria-pressed="true">
+            <span class="sound-icon" aria-hidden="true">♫</span>
+            <span id="sound-label">Music on</span>
+          </button>
+        </div>
+        <p class="audio-notice" id="audio-notice" role="status" aria-live="polite"></p>
+      </section>
+    </main>
+    <script>
+      (() => {
+        const openButton = document.querySelector("#open-letter");
+        const closeSongButton = document.querySelector("#close-song");
+        const songStage = document.querySelector("#song-stage");
+        const playSongButton = document.querySelector("#play-song");
+        const letterStage = document.querySelector("#letter-stage");
+        const closeButton = document.querySelector("#close-letter");
+        const overlay = document.querySelector("#letter-overlay");
+        const audioPlayer = document.querySelector("#song-audio");
+        const soundButton = document.querySelector("#sound-toggle");
+        const soundLabel = document.querySelector("#sound-label");
+        const audioNotice = document.querySelector("#audio-notice");
+        let musicOn = true;
+
+        audioPlayer.addEventListener("error", () => {
+          musicOn = false;
+          soundButton.setAttribute("aria-pressed", "false");
+          soundButton.disabled = true;
+          soundLabel.textContent = "Music unavailable";
+          audioNotice.textContent = "The song couldn't load. Make sure fallen.mp3 is beside index.html.";
+        });
+
+        function toggleMusic() {
+          if (!musicOn) return;
+          audioPlayer.play().then(() => {
+            audioNotice.textContent = "";
+          }).catch((error) => {
+            if (error.name === "NotAllowedError") {
+              musicOn = false;
+              soundButton.setAttribute("aria-pressed", "false");
+              soundLabel.textContent = "Music off";
+              audioNotice.textContent = "Your browser blocked playback. Tap Music on to try again.";
+            } else {
+              audioNotice.textContent = "The song couldn't play. Check that fallen.mp3 is beside index.html.";
+            }
+          });
+        }
+
+        function stopMusic() {
+          audioPlayer.pause();
+        }
+
+        openButton.addEventListener("click", () => {
+          document.body.classList.add("is-open");
+          overlay.setAttribute("aria-hidden", "false");
+          songStage.hidden = false;
+          songStage.setAttribute("aria-hidden", "false");
+          letterStage.hidden = true;
+          letterStage.setAttribute("aria-hidden", "true");
+          audioNotice.textContent = "";
+          playSongButton.focus();
+        });
+
+        playSongButton.addEventListener("click", () => {
+          musicOn = true;
+          soundButton.setAttribute("aria-pressed", "true");
+          soundLabel.textContent = "Music on";
+          toggleMusic();
+          songStage.hidden = true;
+          songStage.setAttribute("aria-hidden", "true");
+          letterStage.hidden = false;
+          letterStage.setAttribute("aria-hidden", "false");
+          closeButton.focus();
+        });
+
+        function closeExperience() {
+          document.body.classList.remove("is-open");
+          overlay.setAttribute("aria-hidden", "true");
+          songStage.hidden = true;
+          songStage.setAttribute("aria-hidden", "true");
+          letterStage.hidden = true;
+          letterStage.setAttribute("aria-hidden", "true");
+          audioNotice.textContent = "";
+          openButton.focus();
+          stopMusic();
+          if (audioPlayer.readyState > 0) audioPlayer.currentTime = 0;
+        }
+
+        closeSongButton.addEventListener("click", closeExperience);
+        closeButton.addEventListener("click", closeExperience);
+
+        soundButton.addEventListener("click", () => {
+          musicOn = !musicOn;
+          soundButton.setAttribute("aria-pressed", String(musicOn));
+          soundLabel.textContent = musicOn ? "Music on" : "Music off";
+          if (musicOn) toggleMusic();
+          else {
+            audioNotice.textContent = "";
+            stopMusic();
+          }
+        });
+
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "Escape" && document.body.classList.contains("is-open")) {
+            closeExperience();
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>
